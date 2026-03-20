@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识库系统完整流程图</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.4rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 1400px;
+            width: 100%;
+            overflow-x: auto;
+        }
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            min-height: 600px;
+        }
+        .legend {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 知识库系统完整流程图</h1>
+        <p>OrchestratorAgent × Knowledge Manager 端到端工作流程</p>
+    </div>
+    
+    <div class="chart-container">
+        <div class="mermaid">
+graph TD
+    Start([用户输入]) --> Plan[规划：分析用户需求<br/>基于可用工具列表]
+    
+    Plan --> PlanDec{有可执行任务?}
+    PlanDec -->|否| Fallback[降级方案：<br/>直接调用通用Chat]
+    PlanDec -->|是| Execute[执行阶段]
+    
+    Execute --> ExecuteLoop["🔄 为每个任务:<br/>调用对应工具"]
+    ExecuteLoop --> Synthesize["汇总：<br/>整合多个任务结果<br/>生成初版答案"]
+    
+    Synthesize --> Reflect["反思：<br/>判断是否满足需求"]
+    
+    Reflect --> ReflectDec{满足需求?}
+    ReflectDec -->|是| PostProcess["后处理：<br/>评估是否沉淀知识"]
+    ReflectDec -->|否| CanContinue{能继续<br/>使用工具?}
+    
+    CanContinue -->|是| Plan
+    CanContinue -->|否| Return1["返回当前答案"]
+    
+    PostProcess --> Evaluate["📚 知识沉淀流程：<br/>evaluate_value"]
+    
+    Evaluate --> EvalOutput{评估结果}
+    EvalOutput -->|confidence≥0.7| QueryKB["查询知识库<br/>检查是否重复"]
+    EvalOutput -->|低置信度| IgnorePersist["忽略，不沉淀"]
+    
+    QueryKB --> CheckValue["检查知识价值<br/>check_knowledge_value"]
+    
+    CheckValue --> CheckDec{判断结果}
+    CheckDec -->|ignore| IgnorePersist
+    CheckDec -->|update| UpdateKB["更新已有知识<br/>document_id+segment_id"]
+    CheckDec -->|insert| InsertKB["插入新知识<br/>自动分类到对应文档"]
+    
+    UpdateKB --> Done1["✅ 知识沉淀完成"]
+    InsertKB --> Done1
+    IgnorePersist --> Done1
+    
+    Fallback --> Return2["返回通用答案"]
+    Return1 --> Return2
+    PostProcess --> Return3["返回最终答案"]
+    Done1 --> Return3
+    
+    Return2 --> KBQuery["⚙️ 知识库查询流程<br/>query_knowledge"]
+    Return3 --> KBQuery
+    
+    KBQuery --> GenQueries["生成3个Query:<br/>原始/去限定词/核心词"]
+    
+    GenQueries --> SearchLoop["🔍 并行搜索知识库:<br/>query1 → query2 → query3"]
+    
+    SearchLoop --> Retrieve["调用 Dify API<br/>score_threshold≥0.2<br/>top_k=3"]
+    
+    Retrieve --> RetrieveDec{有结果?}
+    RetrieveDec -->|否| NoResult["返回：知识库未检索到相关内容"]
+    RetrieveDec -->|是| Summarize["汇总阶段：<br/>结合用户问题+知识内容<br/>生成最终回答"]
+    
+    Summarize --> FinalReturn["🎯 返回用户完整回答"]
+    NoResult --> FinalReturn
+    
+    FinalReturn --> End([结束])
+    
+    style Start fill:#e1f5e1
+    style End fill:#e1f5e1
+    style Plan fill:#fff4e1
+    style Execute fill:#fff4e1
+    style Synthesize fill:#fff4e1
+    style Reflect fill:#fff4e1
+    style Evaluate fill:#e1f0ff
+    style QueryKB fill:#e1f0ff
+    style CheckValue fill:#e1f0ff
+    style GenQueries fill:#f0e1ff
+    style SearchLoop fill:#f0e1ff
+    style Retrieve fill:#f0e1ff
+    style FinalReturn fill:#ffe1e1
+
+        </div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #e1f5e1;"></div>
+                <span><strong>开始/结束</strong> — 流程入口和出口</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #fff4e1;"></div>
+                <span><strong>规划/执行/反思</strong> — OrchestratorAgent 核心循环</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #e1f0ff;"></div>
+                <span><strong>知识沉淀</strong> — 评估、检查、insert/update</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f0e1ff;"></div>
+                <span><strong>知识查询</strong> — 生成query、搜索、汇总</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #ffe1e1;"></div>
+                <span><strong>最终输出</strong> — 用户接收完整答案</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        Generated by OpenClaw | cantids
+    </div>
+    
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: { useMaxWidth: true, htmlLabels: true },
+            securityLevel: 'loose'
+        });
+    </script>
+</body>
+</html>
